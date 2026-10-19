@@ -169,6 +169,11 @@ async function fetchExtraUsageFromAPI(token: string): Promise<FetchResult> {
  * - Updates lastApiCallTimestamp immediately before API call (guards against concurrent calls)
  * - On success, updates both cache file and cachedTimestamp
  * - Returns cached data (even if stale) to avoid blocking on failed API calls
+ *
+ * TODO: accounts running on a setup-token only get the usage probe from claude-nonstop,
+ * which has no used_credits / monthly_limit. The amounts here come from /api/oauth/usage
+ * with the /login token, so the bar disappears once /login expires. The probe's
+ * `overage` state (cache raw.overage) is available for a label-only fallback.
  */
 export async function getExtraUsage(
   configDir: string | null,
