@@ -7,6 +7,7 @@ import { getGitStatus } from './git.js';
 import { loadConfig } from './config.js';
 import { parseExtraCmdArg, runExtraCmd } from './extra-cmd.js';
 import { getClaudeCodeVersion } from './version.js';
+import { readDerivedSessionName } from './session-registry.js';
 import { getMemoryUsage } from './memory.js';
 import { getNonstopInfo } from './nonstop.js';
 import { getExtraUsage } from './extra-usage.js';
@@ -135,6 +136,9 @@ const transcriptPath = stdin.transcript_path ?? '';
     const { claudeMdCount, claudeMdFiles, rulesCount, globalRulesCount, parentRulesCount, localRulesCount, rulesFiles, mcpCount, hooksCount, plugins, thinkingBudget, effort } = await deps.countConfigs(stdin.cwd, nonstopInfo?.currentAccount ?? undefined);
 
     const config = await deps.loadConfig();
+    if (config.display.showSessionName) {
+      transcript.sessionName = readDerivedSessionName(stdin.session_id, homedir());
+    }
     const gitStatus = config.gitStatus.enabled
       ? await deps.getGitStatus(stdin.cwd)
       : null;

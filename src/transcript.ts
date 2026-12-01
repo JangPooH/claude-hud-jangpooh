@@ -10,7 +10,6 @@ import { getPricing } from './pricing.js';
 interface TranscriptLine {
   timestamp?: string;
   type?: string;
-  customTitle?: string;
   message?: {
     id?: string;
     model?: string;
@@ -63,7 +62,6 @@ interface SerializedTranscriptData {
   agents: SerializedAgentEntry[];
   todos: TodoItem[];
   sessionStart?: string;
-  sessionName?: string;
   turnCosts?: SerializedTurnCost[];
   sessionCost?: number;
   userTurnCount?: number;
@@ -118,7 +116,6 @@ function serializeTranscriptData(data: TranscriptData): SerializedTranscriptData
     })),
     todos: data.todos.map((todo) => ({ ...todo })),
     sessionStart: data.sessionStart?.toISOString(),
-    sessionName: data.sessionName,
     turnCosts: data.turnCosts.map((turn) => ({
       ...turn,
       timestamp: turn.timestamp?.toISOString(),
@@ -149,7 +146,6 @@ function deserializeTranscriptData(data: SerializedTranscriptData): TranscriptDa
     })),
     todos: data.todos.map((todo) => ({ ...todo })),
     sessionStart: data.sessionStart ? new Date(data.sessionStart) : undefined,
-    sessionName: data.sessionName,
     turnCosts: (data.turnCosts ?? []).map((turn) => ({
       ...turn,
       timestamp: turn.timestamp ? new Date(turn.timestamp) : undefined,
@@ -235,7 +231,6 @@ export async function parseTranscript(transcriptPath: string): Promise<Transcrip
   const agentMap = new Map<string, AgentEntry>();
   let latestTodos: TodoItem[] = [];
   const taskIdToIndex = new Map<string, number>();
-  let customTitle: string | undefined;
 
   let parsedCleanly = false;
   const parseState = { pendingUserMessage: undefined as string | undefined, seenMessageIds: new Map<string, number>() };
@@ -252,9 +247,6 @@ export async function parseTranscript(transcriptPath: string): Promise<Transcrip
 
       try {
         const entry = JSON.parse(line) as TranscriptLine;
-        if (entry.type === 'custom-title' && typeof entry.customTitle === 'string') {
-          customTitle = entry.customTitle;
-        }
         processEntry(entry, toolMap, agentMap, taskIdToIndex, latestTodos, result, parseState);
       } catch {
         // Skip malformed lines
@@ -269,7 +261,6 @@ export async function parseTranscript(transcriptPath: string): Promise<Transcrip
   result.tools = Array.from(toolMap.values()).slice(-20);
   result.agents = Array.from(agentMap.values()).slice(-10);
   result.todos = latestTodos;
-  result.sessionName = customTitle;
   if (parsedCleanly) {
     writeTranscriptCache(transcriptPath, transcriptState, result);
   }
