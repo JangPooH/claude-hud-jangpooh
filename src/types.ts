@@ -149,4 +149,5 @@ export interface RenderContext {
   extraLabel: string | null;
   claudeCodeVersion?: string;
   nonstopInfo: NonstopInfo | null;
+  isCollapsed?: boolean;
 }

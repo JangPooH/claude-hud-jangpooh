@@ -1492,3 +1492,23 @@ test('render compact layout keeps activity lines even when elementOrder omits th
   assert.ok(output.includes('Read'), 'compact mode should keep tools visible');
   assert.ok(output.includes('todo-marker'), 'compact mode should keep todos visible');
 });
+
+test('render expanded layout keeps only the first two lines when collapsed', () => {
+  const ctx = baseContext();
+  ctx.config.lineLayout = 'expanded';
+  ctx.plugins = [];
+  ctx.transcript.thinkingBudgetExhaustedAtTurn = null;
+  ctx.config.display.showMemoryUsage = true;
+  ctx.memoryUsage = {
+    totalBytes: 16 * 1024 ** 3,
+    usedBytes: 10 * 1024 ** 3,
+    freeBytes: 6 * 1024 ** 3,
+    usedPercent: 63,
+  };
+
+  const expandedLines = captureRenderLines(ctx);
+  assert.ok(expandedLines.length > 2, 'expanded output should exceed two lines');
+
+  const collapsedLines = captureRenderLines({ ...ctx, isCollapsed: true });
+  assert.deepEqual(collapsedLines, expandedLines.slice(0, 2));
+});

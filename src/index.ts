@@ -20,6 +20,7 @@ import { join, isAbsolute } from 'node:path';
 import * as nodePath from 'node:path';
 import { homedir } from 'node:os';
 import { getHudPluginDir } from './claude-config-dir.js';
+import { isHudCollapsed } from './expand-flag.js';
 
 function globToRegex(pattern: string): RegExp {
   let result = '^';
@@ -220,6 +221,7 @@ const transcriptPath = stdin.transcript_path ?? '';
       extraLabel,
       claudeCodeVersion,
       nonstopInfo,
+      isCollapsed: isHudCollapsed(homedir(), stdin.session_id),
     };
 
     deps.render(ctx);

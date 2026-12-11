@@ -309,6 +309,8 @@ function makeSeparator(length: number): string {
   return dim('─'.repeat(Math.max(length, 1)));
 }
 
+const COLLAPSED_LINE_COUNT = 2;
+
 const ACTIVITY_ELEMENTS = new Set<HudElement>(['turnCounter', 'tools', 'agents', 'todos']);
 
 function collectActivityLines(ctx: RenderContext): string[] {
@@ -455,7 +457,8 @@ export function render(ctx: RenderContext): void {
   let lines: string[];
 
   if (lineLayout === 'expanded') {
-    const renderedLines = renderExpanded(ctx);
+    const allLines = renderExpanded(ctx);
+    const renderedLines = ctx.isCollapsed ? allLines.slice(0, COLLAPSED_LINE_COUNT) : allLines;
     lines = renderedLines.map(({ line }) => line);
 
     if (showSeparators) {
